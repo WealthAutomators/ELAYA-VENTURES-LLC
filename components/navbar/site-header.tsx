@@ -12,9 +12,6 @@ export function SiteHeader() {
           <a href={`mailto:${company.email}`} className="transition-colors hover:text-foreground">
             {company.email}
           </a>
-          <p className="uppercase">
-            {company.address.city}, {company.address.state}
-          </p>
         </div>
       </div>
       <Navbar />

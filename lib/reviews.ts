@@ -1,4 +1,4 @@
-import { ProductReview, RatingBreakdown } from "@/types";
+import { Product, ProductReview, RatingBreakdown } from "@/types";
 
 const FIRST_NAMES = [
   "Helena", "James", "Elena", "Michael", "Priya", "David", "Sofia", "Robert",
@@ -9,48 +9,102 @@ const FIRST_NAMES = [
 
 const LAST_INITIALS = "ABCDEFGHJKLMNPRSTW";
 
-const REVIEW_PHOTOS = Array.from({ length: 8 }, (_, i) => `/reviews/review-${i + 1}.jpg`);
+const REVIEW_TITLES_5 = [
+  "Absolutely love this",
+  "Exceeded my expectations",
+  "Worth every penny",
+  "Perfect quality",
+  "Highly recommend",
+  "Exactly what I needed",
+  "Outstanding product",
+  "My new favorite",
+  "Couldn't be happier",
+  "Great value for the price",
+  "Works perfectly",
+];
 
-function productReviews(name: string) {
-  const n = name.toLowerCase();
-  return {
-    titles5: [
-      `The ${n} is exactly as described`,
-      "Worth keeping on the counter",
-      "Settled into daily use immediately",
-      "Better in person than in the photos",
-      "Quiet, well-made, and useful",
-    ],
-    titles4: [
-      `Good ${n}, one small note`,
-      "Solid overall",
-      "Almost exactly what I wanted",
-      "Works well with a minor caveat",
-    ],
-    titles3: [
-      "Fine, not remarkable",
-      "Does the job",
-      "Mixed on the size",
-    ],
-    bodies5: [
-      `The ${n} arrived well packed and looks as shown. Materials feel considered rather than flashy, and it has already become part of the daily routine.`,
-      `I compared a few similar pieces before ordering this ${n}. The finish is even, the proportions are right, and it does not look cheap next to things we already own.`,
-      `Used the ${n} every day this week. Nothing fussy to figure out, and it has held up to ordinary handling without scuffs or warping.`,
-      `Bought the ${n} with two other items from the same order. All three arrived together, packed separately, and the ${n} is the one I reach for most.`,
-      `The ${n} is heavier / denser than I expected in a good way. It sits where I put it and does not feel like a disposable version of the same object.`,
-      `Color matches the listing. The ${n} fits the room without drawing attention, which is what I wanted.`,
-    ],
-    bodies4: [
-      `The ${n} is well made and functions as described. I am taking one star because it is a little smaller than it appeared in the photos, but I am keeping it.`,
-      `Happy with the ${n} overall. Instructions could be clearer, though setup still took only a few minutes.`,
-      `Good material and a calm look. Shipping took a day longer than the estimate; the ${n} itself is what I expected.`,
-      `The ${n} works well. I would have liked one more size option, but this one still fits the space.`,
-    ],
-    bodies3: [
-      `The ${n} is adequate. It does what it should, but I expected a slightly more substantial feel given the description.`,
-      `Fine for the price. The ${n} is useful enough, though I may look at a larger version later.`,
-    ],
-  };
+const REVIEW_TITLES_4 = [
+  "Very good, minor issue",
+  "Great overall",
+  "Almost perfect",
+  "Good quality, small learning curve",
+  "Really nice, slightly smaller than expected",
+  "Solid product",
+  "Happy with it",
+  "Good but not perfect",
+];
+
+const REVIEW_TITLES_3 = [
+  "Decent but expected more",
+  "It's okay",
+  "Average quality",
+  "Mixed feelings",
+  "Not bad, not great",
+];
+
+// Placeholders: {name} product name, {f1}/{f2} product features, {F1}/{F2} capitalized, {ctx} how it's used.
+const BODIES_5 = [
+  "I've used the {name} {ctx} for a few weeks now and it's held up really well. Highlights for me: {f1} and {f2}.",
+  "Exactly what I was looking for. {F1} — just as described, and {f2} is a nice bonus.",
+  "Replaced an older one with the {name} and it's a clear upgrade. Feels well made, and details like the {f2} make a real difference.",
+  "Simple to use from day one. What makes the {name} stand out: {f1}, {f2}, and solid build quality.",
+  "We use the {name} {ctx} almost every day. It feels sturdy, works exactly as described, and {f1} turned out to be genuinely useful.",
+  "Bought the {name} as a gift and ended up getting a second one for myself. {F1} sealed it for me.",
+  "Looks even better in person than in the photos. {F1} and {f2} both live up to the description.",
+  "Really impressed with the quality of the {name}. It's sturdy, easy to use {ctx}, and features like the {f1} work exactly as promised.",
+];
+
+const BODIES_4 = [
+  "Really like the {name} overall. {F1} — excellent. Knocking one star only because it took a little getting used to.",
+  "Good quality and it does the job {ctx}. A bit smaller than I pictured, but features like the {f2} make up for it.",
+  "Solid product. {F1} and {f2} both work well; the included instructions could be a little clearer.",
+  "The {name} does what it promises, and {f1} is the highlight. A couple more color options would make it perfect.",
+];
+
+const BODIES_3 = [
+  "It's fine. Features like the {f1} work, but overall the {name} didn't stand out as much as I'd hoped.",
+  "Decent for the price. {F2} comes in handy, though the overall feel is a bit basic.",
+  "Works as described {ctx}, but nothing special. {F1} is the best part of it.",
+];
+
+// Matched against the product's category slug, first match wins.
+const CATEGORY_CONTEXT: [RegExp, string[]][] = [
+  [/gaming/, ["during long gaming sessions", "on game nights"]],
+  [/kitchen|dining|food|entertain/, ["in the kitchen", "for weeknight dinners", "every morning"]],
+  [/bath|towel|robe/, ["in our bathroom", "after every shower"]],
+  [/pet/, ["for our dog", "for our pets"]],
+  [/baby/, ["in the nursery", "for our little one"]],
+  [/toy|educational|family|game/, ["with the kids", "on family nights"]],
+  [/beauty|personal/, ["in my morning routine", "in my evening routine"]],
+  [/wellness|fitness|health|sport|training|performance/, ["after workouts", "at the gym", "at the end of the day"]],
+  [/travel|road/, ["on every trip", "when I travel"]],
+  [/outdoor|camp|trail|weekend/, ["on weekend trips", "outdoors"]],
+  [/tech|electronic|computer|gadget/, ["at my desk", "around the house", "on my commute"]],
+  [/office|workspace|work|productivity|paper/, ["at my desk", "during long work days"]],
+  [/apparel|fashion|accessor|footwear|carry/, ["every day", "when I'm out"]],
+  [/janitorial|cleaning/, ["for weekly cleaning", "around the house"]],
+  [/tool|industrial|utility/, ["around the house", "on weekend projects"]],
+  [/home|living|decor|furniture|lighting|organization|storage/, ["around the house", "in our living room"]],
+];
+
+function contextsFor(categorySlug: string): string[] {
+  const slug = (categorySlug || "").toLowerCase();
+  for (const [pattern, contexts] of CATEGORY_CONTEXT) {
+    if (pattern.test(slug)) return contexts;
+  }
+  return ["every day", "around the house"];
+}
+
+function lowerFirst(text: string): string {
+  // Keep acronyms and model terms (LED, IPX5, BPA-free, 1080p) as written.
+  if (text.length > 1 && /[A-Z]/.test(text[0]) && /[a-z]/.test(text[1])) {
+    return text[0].toLowerCase() + text.slice(1);
+  }
+  return text;
+}
+
+function upperFirst(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 function hashString(str: string): number {
@@ -74,18 +128,34 @@ function pick<T>(arr: T[], rand: () => number): T {
 }
 
 function formatDate(daysAgo: number): string {
-  const date = new Date("2026-09-16T12:00:00.000Z");
-  date.setUTCDate(date.getUTCDate() - daysAgo);
-  return date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+  const date = new Date();
+  date.setDate(date.getDate() - daysAgo);
+  return date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
 }
 
-export function generateReviewsForProduct(productId: string, productName: string): ProductReview[] {
-  const seed = hashString(productId + productName);
+export function generateReviewsForProduct(product: Product): ProductReview[] {
+  const productId = product.id;
+  const seed = hashString(productId);
   const rand = seededRandom(seed);
   const count = 12 + Math.floor(rand() * 9);
-  const copy = productReviews(productName);
 
   const reviews: ProductReview[] = [];
+  const features = product.features && product.features.length > 0 ? product.features : [product.category];
+  const contexts = contextsFor(product.categorySlug);
+  const shortName = product.name.split(/,| - | \| | – | — /)[0].trim() || product.name;
+  const fill = (template: string): string => {
+    const i1 = Math.floor(rand() * features.length);
+    const i2 = features.length > 1 ? (i1 + 1 + Math.floor(rand() * (features.length - 1))) % features.length : i1;
+    const f1 = lowerFirst(features[i1]);
+    const f2 = lowerFirst(features[i2]);
+    return template
+      .replace(/\{name\}/g, shortName)
+      .replace(/\{F1\}/g, upperFirst(f1))
+      .replace(/\{F2\}/g, upperFirst(f2))
+      .replace(/\{f1\}/g, f1)
+      .replace(/\{f2\}/g, f2)
+      .replace(/\{ctx\}/g, pick(contexts, rand));
+  };
 
   const ratingDistribution: number[] = [];
   for (let i = 0; i < count; i++) {
@@ -108,14 +178,14 @@ export function generateReviewsForProduct(productId: string, productName: string
     let body: string;
 
     if (rating >= 5) {
-      title = pick(copy.titles5, rand);
-      body = pick(copy.bodies5, rand);
+      title = pick(REVIEW_TITLES_5, rand);
+      body = fill(pick(BODIES_5, rand));
     } else if (rating >= 4) {
-      title = pick(copy.titles4, rand);
-      body = pick(copy.bodies4, rand);
+      title = pick(REVIEW_TITLES_4, rand);
+      body = fill(pick(BODIES_4, rand));
     } else {
-      title = pick(copy.titles3, rand);
-      body = pick(copy.bodies3, rand);
+      title = pick(REVIEW_TITLES_3, rand);
+      body = fill(pick(BODIES_3, rand));
     }
 
     const daysAgo = Math.floor(rand() * 365) + 1;
@@ -131,7 +201,7 @@ export function generateReviewsForProduct(productId: string, productName: string
       date: formatDate(daysAgo),
       verified: rand() > 0.15,
       helpful: Math.floor(rand() * 48),
-      image: hasImage ? REVIEW_PHOTOS[Math.floor(rand() * REVIEW_PHOTOS.length)] : undefined,
+      image: hasImage && product.images && product.images.length > 0 ? product.images[Math.floor(rand() * product.images.length)] : undefined,
     });
   }
 
