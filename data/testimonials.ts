@@ -20,7 +20,7 @@ export const testimonials: Testimonial[] = [
     name: "Priya S.",
     rating: 5,
     text: "We reach for the Chrome Figure Bookends during long work days almost daily. Sturdy, easy to use, and sold as a pair turned out to be genuinely useful.",
-    location: "Renton, WA",
+    location: "Austin, TX",
   },
   {
     id: "4",
